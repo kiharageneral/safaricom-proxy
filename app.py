@@ -5,10 +5,8 @@ from flask import Flask, request, Response
 import requests
 import os
 import json
-from flask_sock import Sock
 
 app = Flask(__name__)
-sock = Sock(app)
 
 # Configuration for V2Ray
 V2RAY_CONFIG_PATH = os.path.join(os.path.dirname(__file__), 'config.json')
@@ -34,20 +32,9 @@ def start_v2ray():
 v2ray_thread = threading.Thread(target=start_v2ray, daemon=True)
 v2ray_thread.start()
 
-@sock.route('/ws')
-def ws(ws):
-    """Handle WebSocket connections."""
-    while True:
-        data = ws.receive()
-        if data is None:
-            break
-        # Process WebSocket data here
-        ws.send(data)
-
 @app.route('/')
 def index():
     return "Proxy is running."
 
 if __name__ == '__main__':
-    # Run Flask on port 8080 (Render default)
     app.run(host='0.0.0.0', port=10000)
