@@ -1,34 +1,21 @@
 {
-  "log": {
-    "access": "/var/log/v2ray/access.log",
-    "error": "/var/log/v2ray/error.log",
-    "loglevel": "warning"
-  },
   "inbounds": [
     {
-      "port": 443,
+      "port": 8080,
       "protocol": "vmess",
       "settings": {
         "clients": [
           {
             "id": "16660c75-b4f8-43b0-91e3-012826625850",
-            "alterId": 64
+            "alterId": 0
           }
         ]
       },
       "streamSettings": {
         "network": "ws",
-        "security": "tls",
-        "tlsSettings": {
-          "certificates": [
-            {
-              "certificateFile": "/etc/letsencrypt/live/your-domain.com/fullchain.pem",
-              "keyFile": "/etc/letsencrypt/live/your-domain.com/privkey.pem"
-            }
-          ]
-        },
+        "security": "none",
         "wsSettings": {
-          "path": "/v2ray-path"
+          "path": "/ws"
         }
       }
     }
