@@ -1,8 +1,7 @@
-FROM python:3.14-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
-# Install V2Ray
 RUN apt-get update && apt-get install -y --no-install-recommends wget unzip ca-certificates && \
     wget -q https://github.com/v2fly/v2ray-core/releases/latest/download/v2ray-linux-64.zip && \
     unzip -q v2ray-linux-64.zip -d /tmp/v2ray && \
@@ -13,14 +12,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends wget unzip ca-c
 
 ENV V2RAY_LOCATION_ASSET=/usr/local/share/v2ray
 
-# Install Python dependencies
-COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
-
-# Copy the rest of the app
 COPY . .
+RUN chmod +x start.sh
 
-EXPOSE 443
-
-# Run V2Ray first, then Flask
-CMD ["sh", "-c", "v2ray run -config config.json & python app.py"]
+EXPOSE 10000
+CMD ["./start.sh"]
