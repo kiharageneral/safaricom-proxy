@@ -2,11 +2,12 @@ import subprocess
 import threading
 import time
 from flask import Flask, request, Response
-import requests
+from flask_sock import Sock
 import os
-import json
 
 app = Flask(__name__)
+sock = Sock(app)  # Initialize Flask-SocketIO or Flask-Sock depending on your choice. 
+                  # Note: 'flask-sock' is a lightweight alternative to Flask-SocketIO.
 
 # Configuration for V2Ray
 V2RAY_CONFIG_PATH = os.path.join(os.path.dirname(__file__), 'config.json')
@@ -36,5 +37,21 @@ v2ray_thread.start()
 def index():
     return "Proxy is running."
 
+@sock.route('/ws')
+def ws_socket(sock):
+    """Handle WebSocket connections from V2Ray."""
+    while True:
+        data = sock.receive()
+        if data is None:
+            break
+        # You can process the data here if needed
+        # For a simple proxy, you might just pass it through or log it
+        print(f"Received WebSocket data: {data}")
+        # Example: echo back or forward to V2Ray local SOCKS port
+        # This is a simplified example. A real proxy would forward traffic.
+        sock.send(data)
+
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=10000)
+    # Render expects the app to listen on the PORT environment variable, defaulting to 10000
+    port = int(os.environ.get('PORT', 10000))
+    app.run(host='0.0.0.0', port=port)
