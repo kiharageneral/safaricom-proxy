@@ -68,4 +68,4 @@ def catch_all(path):
 
 if __name__ == '__main__':
     # Run Flask on port 8080 (Render default)
-    app.run(host='0.0.0.0', port=8080)
+    app.run(host='0.0.0.0', port=10000)
