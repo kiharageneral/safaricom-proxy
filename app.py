@@ -1,49 +1,42 @@
 from flask import Flask, request, Response
-import requests
-import urllib3
-
-# Disable SSL warnings if you encounter certificate issues
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+import urllib.request
+import json
 
 app = Flask(__name__)
 
-@app.route('/', defaults={'path': ''})
-@app.route('/<path:path>', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
-def proxy(path):
-    # Get the target URL from the request
-    # We assume the client sends the full URL in the path or we construct it
-    # For HTTP Custom, we will send the full URL in the request body or header
-    
-    # Simple approach: Proxy any request to the internet
-    # Note: This is a basic proxy. For better performance, you might need a more robust library like 'aiohttp'
-    
+@app.route('/')
+def index():
+    return "Proxy is Running"
+
+@app.route('/health')
+def health():
+    return "OK", 200
+
+@app.route('/proxy', methods=['GET', 'POST'])
+def proxy():
     try:
-        # Construct the target URL based on the request
-        # If the client sends a full URL in the 'Host' header or path, we use that.
-        # For simplicity, we will proxy based on the 'Host' header sent by HTTP Custom
+        url = request.args.get('url')
+        if not url:
+            return Response("Missing 'url' parameter", status=400)
         
-        target_url = request.url
-        if not target_url.startswith('http'):
-            target_url = 'https://' + target_url
-            
-        # Fetch the content from the target
-        resp = requests.request(
-            method=request.method,
-            url=target_url,
-            headers={key: value for key, value in request.headers if key.lower() != 'host'},
-            data=request.get_data(),
-            allow_redirects=True,
-            verify=False # Verify=False to bypass SSL errors if using self-signed certs
-        )
+        # Simple proxy logic (you can expand this)
+        req = urllib.request.Request(url)
+        req.add_header('User-Agent', 'SafaricomProxy/1.0')
         
-        # Return the response
-        excluded_headers = ['content-encoding', 'content-length', 'transfer-encoding', 'connection']
-        headers = [(name, value) for (name, value) in resp.raw.headers if name.lower() not in excluded_headers]
+        # Forward headers
+        for key, value in request.headers:
+            if key.lower() not in ['host', 'content-length']:
+                req.add_header(key, value)
         
-        return Response(resp.content, resp.status_code, headers)
+        response = urllib.request.urlopen(req)
+        data = response.read()
         
+        return Response(data, status=response.status, 
+                        content_type=response.headers.get('Content-Type', 'text/html'))
+                        
     except Exception as e:
         return Response(f"Error: {str(e)}", status=500)
 
 if __name__ == '__main__':
+    # Listen on port 8080 as required by Render's free tier internal mapping
     app.run(host='0.0.0.0', port=8080)
