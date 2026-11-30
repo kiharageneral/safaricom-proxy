@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: safaricom-proxy
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "10000"
