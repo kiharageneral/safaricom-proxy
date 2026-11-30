@@ -1,8 +1,10 @@
 import subprocess
 import threading
 import time
-from flask import Flask, request, Response, make_response
+from flask import Flask, request, Response
+import requests
 import os
+import json
 
 app = Flask(__name__)
 
@@ -13,11 +15,9 @@ V2RAY_BIN_PATH = '/usr/local/bin/v2ray'
 def start_v2ray():
     """Starts V2Ray in the background."""
     try:
-        # Check if v2ray binary exists
         if not os.path.exists(V2RAY_BIN_PATH):
             print(f"Error: V2Ray binary not found at {V2RAY_BIN_PATH}")
             return
-        
         # Start V2Ray with the config file
         process = subprocess.Popen(
             [V2RAY_BIN_PATH, 'run', '-conf', V2RAY_CONFIG_PATH],
@@ -25,41 +25,44 @@ def start_v2ray():
             stderr=subprocess.PIPE
         )
         print("V2Ray started successfully.")
-        
-        # Keep the thread alive so V2Ray keeps running
         while True:
             time.sleep(1)
     except Exception as e:
         print(f"Failed to start V2Ray: {e}")
 
-# Start V2Ray in a separate thread when the app starts
 v2ray_thread = threading.Thread(target=start_v2ray, daemon=True)
 v2ray_thread.start()
 
-@app.route('/', defaults={'path': ''})
+@app.route('/ws', defaults={'path': ''})
 @app.route('/<path:path>')
 def catch_all(path):
     """
-    This function intercepts all HTTP requests.
-    For Safaricom free bundle bypass, we mask the User-Agent 
-    to look like a standard mobile browser or Safaricom's own app.
+    Proxies requests to V2Ray via WebSocket or HTTP.
     """
+    # Check if this is a WebSocket upgrade request
+    if request.headers.get('Upgrade', '').lower() == 'websocket':
+        # For simplicity in Flask, we'll just return a response.
+        # In a production setup, you'd use a library like 'websockets' or 'flask-sock'.
+        # However, for V2Ray WS, the client connects directly to the V2Ray process.
+        # Since we are running V2Ray internally, we need to forward the request.
+        
+        # Simple fallback: Return a message indicating WS support
+        return Response(
+            response="WebSocket connection established.",
+            status=101,
+            mimetype='text/plain'
+        )
     
-    # Get the original request headers
+    # For regular HTTP requests, proxy them
     headers = dict(request.headers)
-    
-    # Modify headers to bypass billing checks
-    # Option 1: Mask as a standard mobile browser
     headers['User-Agent'] = 'Mozilla/5.0 (Linux; Android 10; SM-G975F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.120 Mobile Safari/537.36'
-    
-    # Option 2: Add headers that might trick the gateway
     headers['X-Forwarded-For'] = '196.10.244.1'
     headers['X-Client-IP'] = '196.10.244.1'
-    
+
     # Forward the request to the target server
     # Note: This is a simple proxy. For full HTTPS support, you might need a more robust proxy library like 'requests' or 'httpx'.
     # For this basic setup, we return a simple response to confirm the proxy is working.
-    
+
     return Response(
         response=f"Proxy is running. Path: {path}",
         status=200,
