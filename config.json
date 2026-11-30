@@ -2,12 +2,15 @@
   "log": { "loglevel": "warning" },
   "inbounds": [
     {
-      "port": 10000,
       "listen": "0.0.0.0",
+      "port": __PORT__,
       "protocol": "vmess",
       "settings": {
         "clients": [
-          { "id": "16660c75-b4f8-43b0-91e3-012826625850", "alterId": 0 }
+          {
+            "id": "16660c75-b4f8-43b0-91e3-012826625850",
+            "alterId": 0
+          }
         ]
       },
       "streamSettings": {
@@ -17,5 +20,7 @@
       }
     }
   ],
-  "outbounds": [{ "protocol": "freedom", "tag": "direct" }]
+  "outbounds": [
+    { "protocol": "freedom", "tag": "direct" }
+  ]
 }
