@@ -4,20 +4,13 @@ FROM python:3.14-slim
 # Set working directory
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y wget unzip && rm -rf /var/lib/apt/lists/*
-
 # Copy requirements and install Python dependencies
 COPY requirements.txt .
-RUN pip install --upgrade pip && pip install -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
 
-# Download and install V2Ray (v2fly repo, without deprecated v2ctl)
-RUN wget -q https://github.com -O /tmp/v2ray.zip && \
-    unzip /tmp/v2ray.zip -d /tmp/v2ray && \
-    install -m 755 /tmp/v2ray/v2ray /usr/local/bin/v2ray && \
-    mkdir -p /usr/local/share/v2ray && \
-    cp /tmp/v2ray/*.dat /usr/local/share/v2ray/ && \
-    rm -rf /tmp/v2ray /tmp/v2ray.zip
+# Copy V2Ray binary and geoip/geosite data directly from the official image
+COPY --from=v2fly/v2fly-core:latest /usr/bin/v2ray /usr/local/bin/v2ray
+COPY --from=v2fly/v2fly-core:latest /usr/local/share/v2ray/ /usr/local/share/v2ray/
 
 # Copy the rest of the app
 COPY . .
