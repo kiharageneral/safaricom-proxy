@@ -1,27 +1,76 @@
 {
   "inbounds": [
     {
-      "port": 8080,
-      "protocol": "vmess",
+      "port": 10808,
+      "listen": "127.0.0.1",
+      "protocol": "socks",
       "settings": {
-        "clients": [
-          {
-            "id": "16660c75-b4f8-43b0-91e3-012826625850",
-            "alterId": 64
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "ws",
-        "path": "/ws",
-        "security": "none"
+        "auth": "noauth",
+        "udp": true
       }
     }
   ],
   "outbounds": [
     {
+      "protocol": "vmess",
+      "settings": {
+        "vnext": [
+          {
+            "address": "safaricom-proxy.onrender.com",
+            "port": 443,
+            "users": [
+              {
+                "id": "16660c75-b4f8-43b0-91e3-012826625850",
+                "alterId": 64,
+                "security": "auto"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "safaricom-proxy.onrender.com",
+          "allowInsecure": false
+        },
+        "wsSettings": {
+          "path": "/ws",
+          "headers": {
+            "Host": "safaricom-proxy.onrender.com"
+          }
+        }
+      }
+    },
+    {
       "protocol": "freedom",
-      "settings": {}
+      "settings": {},
+      "tag": "direct"
     }
-  ]
+  ],
+  "routing": {
+    "rules": [
+      {
+        "type": "field",
+        "ip": ["geoip:private"],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "port": "5222-5223",
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "port": "443",
+        "outboundTag": "vmess-out"
+      },
+      {
+        "type": "field",
+        "port": "80",
+        "outboundTag": "vmess-out"
+      }
+    ]
+  }
 }
