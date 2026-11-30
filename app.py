@@ -6,8 +6,7 @@ from flask_sock import Sock
 import os
 
 app = Flask(__name__)
-sock = Sock(app)  # Initialize Flask-SocketIO or Flask-Sock depending on your choice. 
-                  # Note: 'flask-sock' is a lightweight alternative to Flask-SocketIO.
+sock = Sock(app)
 
 # Configuration for V2Ray
 V2RAY_CONFIG_PATH = os.path.join(os.path.dirname(__file__), 'config.json')
