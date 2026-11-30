@@ -12,7 +12,7 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 # Download and install V2Ray
-RUN wget https://github.com/v2ray/v2ray-core/releases/download/v5.0.0/v2ray-linux-64.zip -O /tmp/v2ray.zip
+RUN wget https://github.com/v2ray/v2ray-core/releases/download/v5.13.0/v2ray-linux-64.zip -O /tmp/v2ray.zip
 RUN unzip /tmp/v2ray.zip -d /tmp/v2ray
 RUN cp /tmp/v2ray/v2ray /usr/local/bin/
 RUN cp /tmp/v2ray/v2ctl /usr/local/bin/
